@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Couch Guide</title>
+  <meta name="description" content="What we're watching, where it is, and what's coming.">
+  <meta name="theme-color" content="#18202b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Couch Guide">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <h1>The Couch <span>Guide</span></h1>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="addBtn" type="button" hidden>+ Add</button>
+        <button class="btn ghost small" id="signOutBtn" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <!-- Sign in -->
+    <section class="panel signin" id="signin" hidden aria-labelledby="signinTitle">
+      <h2 id="signinTitle">Sign in</h2>
+      <p class="hint">Enter your email. We'll send you a 6-digit code (and a link). No password.</p>
+      <form id="emailForm" class="row">
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+        <button class="btn primary" type="submit" id="sendBtn">Send code</button>
+      </form>
+      <form id="codeForm" class="row" hidden>
+        <div class="field narrow-wide"><label for="code">Code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></div>
+        <button class="btn primary" type="submit" id="verifyBtn">Sign in</button>
+        <button class="btn ghost" type="button" id="backBtn">Use a different email</button>
+      </form>
+      <p class="hint" id="signinMsg" role="status"></p>
+    </section>
+
+    <section class="panel" id="notMember" hidden>
+      <h2>This email isn't on the list</h2>
+      <p class="hint" id="notMemberText"></p>
+    </section>
+
+    <section class="panel" id="setupNeeded" hidden>
+      <h2>Almost there</h2>
+      <p class="hint">This copy of The Couch Guide isn't connected to a Supabase project yet. Add the Project URL and publishable key to <code>config.js</code>.</p>
+    </section>
+
+    <!-- Add -->
+    <section class="panel" id="addPanel" hidden aria-labelledby="addTitle">
+      <div class="panel-head">
+        <h2 id="addTitle">Add to the couch</h2>
+        <div class="seg" role="group" aria-label="Type">
+          <button type="button" id="typeSeries" aria-pressed="true">Series</button>
+          <button type="button" id="typeMovie" aria-pressed="false">Movie</button>
+        </div>
+      </div>
+      <div data-for="series">
+        <div class="field"><label for="search">Search for a show</label><input id="search" type="search" placeholder="e.g. Slow Horses" autocomplete="off"></div>
+        <ul class="results" id="results" aria-label="Search results"></ul>
+      </div>
+      <div id="addForm" class="add-form" hidden>
+        <div class="picked" id="picked"></div>
+        <div class="row" data-for="movie" hidden>
+          <div class="field"><label for="movieName">Movie title</label><input id="movieName" type="text" autocomplete="off"></div>
+          <div class="field narrow"><label for="movieYear">Year</label><input id="movieYear" type="text" inputmode="numeric"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="addWhere">Where to watch</label><input id="addWhere" type="text" placeholder="Netflix, Apple TV, Hulu, in theaters…"></div>
+          <div class="field"><label for="addStatus">List</label><select id="addStatus"></select></div>
+        </div>
+        <div class="row" data-for="series">
+          <div class="field narrow"><label for="addS">Season</label><input id="addS" type="number" min="1" value="1"></div>
+          <div class="field narrow"><label for="addE">Last ep seen</label><input id="addE" type="number" min="0" value="0"></div>
+          <p class="hint grow">0 = haven't started that season. You can also tap episodes on the grid later.</p>
+        </div>
+        <div class="row" data-for="movie" hidden>
+          <div class="field narrow-wide"><label for="addRelease">Release date (if coming)</label><input id="addRelease" type="date"></div>
+        </div>
+        <div class="row"><button class="btn primary" id="saveAdd" type="button">Save</button><span class="hint" id="addMsg" role="status"></span></div>
+      </div>
+      <button class="btn ghost small close" id="cancelAdd" type="button">Close</button>
+    </section>
+
+    <main id="app" hidden>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button class="tab" role="tab" data-view="tonight" type="button">Tonight</button>
+        <button class="tab" role="tab" data-view="soon" type="button">Coming soon <span class="n" id="soonCount"></span></button>
+        <button class="tab" role="tab" data-view="library" type="button">Our library <span class="n" id="libCount"></span></button>
+      </nav>
+      <div class="library-tools" id="libraryTools" hidden>
+        <div class="chips-scroll" id="filters" role="group" aria-label="Filter"></div>
+        <div class="row tight">
+          <div class="field grow"><label for="find">Find</label><input id="find" type="search" placeholder="Title" autocomplete="off"></div>
+          <div class="field"><label for="groupBy">Group by</label>
+            <select id="groupBy">
+              <option value="none">Nothing</option><option value="where">Where to watch</option><option value="day">Air day</option><option value="type">Series / movie</option><option value="rating">Rating</option>
+            </select></div>
+        </div>
+      </div>
+      <div class="notice" id="notice" hidden role="status"></div>
+      <section id="view" aria-live="polite"></section>
+      <footer class="foot" id="foot">Episode info from TVmaze.</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="toastUndo">Undo</button></div>
+
+  <script src="config.js"></script>
+  <script src="vendor/supabase-2.119.0.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

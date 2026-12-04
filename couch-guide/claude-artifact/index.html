@@ -1,0 +1,720 @@
+<title>The Couch Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a living-room listings guide. "Ready to watch" strip on top, a toolbar of lists + grouping,
+   then one column of show cards. Each card carries a TV-guide style episode grid: one square per episode. */
+:root {
+  --bg: #eceef2;
+  --panel: #ffffff;
+  --ink: #18202b;
+  --muted: #5d6675;
+  --line: #d5d9e0;
+  --accent: #d9622b;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe6dc;
+  --good: #1f7a4d;
+  --good-soft: #dcf1e5;
+  --wait: #6b5bb5;
+  --wait-soft: #e9e5f8;
+  --love: #d23a5a;
+  --chip: #eef0f4;
+  --f-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --panel: #1b212b; --ink: #eef1f6; --muted: #9aa4b4; --line: #2c3441;
+    --accent: #f07c45; --accent-ink: #1a0e07; --accent-soft: #3a2419;
+    --good: #5fcf94; --good-soft: #17301f; --wait: #a99cf0; --wait-soft: #262140; --love: #ff6f8e; --chip: #252c38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1b212b; --ink: #eef1f6; --muted: #9aa4b4; --line: #2c3441;
+  --accent: #f07c45; --accent-ink: #1a0e07; --accent-soft: #3a2419;
+  --good: #5fcf94; --good-soft: #17301f; --wait: #a99cf0; --wait-soft: #262140; --love: #ff6f8e; --chip: #252c38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 20px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: .95; margin: 0; letter-spacing: -.02em; }
+.brand h1 span { color: var(--accent); }
+.brand p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 5px 11px; font-size: 13px; }
+.btn.on { background: var(--wait-soft); border-color: var(--wait); color: var(--wait); }
+.btn:disabled { opacity: .55; cursor: default; }
+
+/* Ready strip */
+.tonight { background: var(--ink); color: var(--bg); border-radius: 18px; padding: 16px 18px; display: grid; gap: 10px; }
+.tonight h2 { margin: 0; font-family: var(--f-display); font-size: 13px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; opacity: .8; }
+.tonight ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tonight li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.tonight li b { font-family: var(--f-display); font-size: 19px; font-weight: 700; }
+.tonight li .mono { font-size: 13px; color: var(--accent); }
+.tonight .none { font-size: 14px; opacity: .8; margin: 0; }
+
+/* Toolbar */
+.toolbar { display: grid; gap: 10px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tab .n { font-family: var(--f-mono); font-size: 12px; margin-left: 4px; opacity: .75; }
+.groupby { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 6px 11px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.groupby .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.notice { font-size: 13px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; }
+.group-h { font-family: var(--f-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 2px -2px; display: flex; gap: 8px; align-items: baseline; }
+.group-h .mono { font-size: 12px; letter-spacing: 0; }
+
+/* Cards */
+.list { display: grid; gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
+.tile { width: 76px; height: 104px; border-radius: 10px; display: flex; align-items: flex-end; padding: 7px; color: #fff; font-family: var(--f-display); font-weight: 800; font-size: 13px; line-height: 1.02; overflow: hidden; overflow-wrap: anywhere; position: relative; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.3)); border-radius: inherit; pointer-events: none; }
+.tile span { position: relative; z-index: 1; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.tile .film { position: absolute; top: 6px; left: 7px; font-family: var(--f-mono); font-size: 9px; letter-spacing: .12em; font-weight: 700; opacity: .9; z-index: 1; }
+.body { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.title-row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.title-row h3 { margin: 0; font-family: var(--f-display); font-size: 21px; line-height: 1.1; font-weight: 700; text-wrap: balance; min-width: 0; overflow-wrap: anywhere; }
+.rate { display: inline-flex; flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--bg); }
+.rate button { border: 0; background: transparent; width: 34px; height: 30px; padding: 0; font-size: 15px; line-height: 1; filter: grayscale(1); opacity: .5; display: grid; place-items: center; }
+.rate button + button { border-left: 1px solid var(--line); }
+.rate button[aria-pressed="true"] { filter: none; opacity: 1; background: var(--chip); }
+.rate button.love { color: var(--love); font-size: 17px; }
+.rate button.love[aria-pressed="true"] { background: var(--love); color: #fff; }
+.rate button:disabled { cursor: default; }
+.chip.rated { background: transparent; border: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; font-weight: 600; background: var(--chip); border-radius: 6px; padding: 3px 8px; color: var(--ink); }
+.chip.where { background: var(--accent-soft); }
+.chip.where::before { content: "▶ "; color: var(--accent); font-size: 10px; }
+.state { font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; }
+.pill.new { background: var(--accent); color: var(--accent-ink); }
+.pill.caught { background: var(--good-soft); color: var(--good); }
+.pill.wait { background: var(--wait-soft); color: var(--wait); }
+.pill.done { background: var(--chip); color: var(--muted); }
+
+/* Episode grid */
+.eps { display: grid; gap: 7px; }
+.eps-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eps-head .where-at { font-size: 13px; color: var(--muted); }
+.eps-head .where-at .mono { color: var(--ink); font-weight: 700; }
+.seasons { display: flex; gap: 4px; flex-wrap: wrap; }
+.sbtn { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 2px 7px; font-family: var(--f-mono); font-size: 11px; font-weight: 700; color: var(--muted); }
+.sbtn.full { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.sbtn.part { border-color: var(--accent); color: var(--ink); }
+.sbtn[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.ep { width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid var(--line); background: transparent; font-family: var(--f-mono); font-size: 11px; font-weight: 700; color: var(--muted); padding: 0; display: grid; place-items: center; }
+.ep.seen { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.ep.aired { border-color: var(--accent); color: var(--ink); }
+.ep.next { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ep.future { border-style: dashed; opacity: .6; }
+.ep:disabled { cursor: default; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.watched { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; }
+.watched .mono { font-size: 12px; opacity: .8; margin-left: 4px; }
+.more { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.who { font-size: 12px; color: var(--muted); }
+
+/* Coming soon timeline */
+.soon { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; }
+.cal { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); text-align: center; background: var(--bg); }
+.cal .m { background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 0; }
+.cal .d { font-family: var(--f-display); font-size: 26px; font-weight: 800; line-height: 1.1; padding: 4px 0 0; }
+.cal .w { font-size: 11px; color: var(--muted); padding-bottom: 5px; }
+.cal.tba .m { background: var(--wait); color: #fff; }
+.cal.tba .d { font-size: 18px; padding: 8px 0 6px; }
+.soon h3 { margin: 0; font-family: var(--f-display); font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.soon .sub { font-size: 14px; color: var(--muted); }
+.soon .sub b { color: var(--ink); }
+.countdown { font-family: var(--f-mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+
+/* Forms */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.panel h2 { margin: 0; font-family: var(--f-display); font-size: 22px; font-weight: 700; }
+.edit { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.field { display: grid; gap: 4px; min-width: 0; flex: 1 1 140px; }
+.field.narrow { flex: 0 1 96px; }
+.field label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--muted); }
+.field input, .field select { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.danger { color: #c2372b; }
+.empty { text-align: center; padding: 30px 18px; display: grid; gap: 8px; justify-items: center; }
+.empty h3 { margin: 0; font-family: var(--f-display); font-size: 22px; }
+.empty p { margin: 0; color: var(--muted); max-width: 44ch; }
+footer { font-size: 12px; color: var(--muted); text-align: center; }
+@media (max-width: 440px) {
+  .card { grid-template-columns: 52px minmax(0,1fr); gap: 11px; padding: 12px; }
+  .tile { width: 52px; height: 72px; font-size: 10px; padding: 5px; }
+  .tile .film { font-size: 7px; top: 4px; left: 5px; }
+  .title-row h3 { font-size: 19px; }
+  .ep { width: 28px; height: 28px; }
+  .soon { grid-template-columns: 54px minmax(0,1fr); }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>The Couch<br><span>Guide</span></h1>
+      <p>What we're watching, where it is, and what's coming.</p>
+    </div>
+    <button class="btn primary" id="addBtn" type="button">+ Add</button>
+  </header>
+
+  <section class="panel" id="addPanel" hidden aria-labelledby="addTitle">
+    <h2 id="addTitle">Add a show or movie</h2>
+    <div class="seg" role="group" aria-label="Type">
+      <button type="button" id="typeSeries" aria-pressed="true">Series</button>
+      <button type="button" id="typeMovie" aria-pressed="false">Movie</button>
+    </div>
+    <div class="row">
+      <div class="field"><label for="addName">Title</label><input id="addName" type="text" placeholder="e.g. Slow Horses" autocomplete="off"></div>
+      <button class="btn" id="lookupBtn" type="button">Look it up</button>
+    </div>
+    <p class="hint" id="lookupNote">Claude fills in where to watch and the basics. Check it and change anything before saving.</p>
+    <div class="row">
+      <div class="field"><label for="addWhere">Where to watch</label><input id="addWhere" type="text" placeholder="Netflix, Apple TV, Hulu, in theaters…"></div>
+      <div class="field narrow"><label for="addYear">Year</label><input id="addYear" type="text" inputmode="numeric" placeholder="2025"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="addStatus">List</label>
+        <select id="addStatus"></select></div>
+      <div class="field narrow" data-for="series"><label for="addS">Season</label><input id="addS" type="number" min="1" value="1"></div>
+      <div class="field narrow" data-for="series"><label for="addE">Last ep seen</label><input id="addE" type="number" min="0" value="0"></div>
+      <div class="field" data-for="movie" hidden><label for="addRelease">Release date (if coming)</label><input id="addRelease" type="date"></div>
+    </div>
+    <p class="hint" data-for="series">"Last ep seen" 0 means you haven't started that season. You can also tap episodes on the grid later.</p>
+    <div class="row"><button class="btn primary" id="saveAdd" type="button">Save</button><button class="btn ghost" id="cancelAdd" type="button">Cancel</button><span class="hint" id="addMsg" role="status"></span></div>
+  </section>
+
+  <section class="tonight" aria-labelledby="tonightTitle">
+    <h2 id="tonightTitle">Ready to watch</h2>
+    <ul id="tonightList"></ul>
+    <p class="none" id="tonightNone">Loading your shows…</p>
+  </section>
+
+  <div class="toolbar">
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Lists"></nav>
+    <div class="groupby" id="groupRow"><span>Group by</span><div class="seg" role="group" aria-label="Group by" id="groupSeg"></div></div>
+    <div class="legend" id="legend" aria-hidden="true">
+      <span><i style="background:var(--ink)"></i>Watched</span>
+      <span><i style="background:var(--accent)"></i>Up next</span>
+      <span><i style="border:1.5px solid var(--accent)"></i>Out, not seen</span>
+      <span><i style="border:1.5px dashed var(--line)"></i>Not out yet</span>
+    </div>
+  </div>
+  <div class="notice" id="notice" hidden role="status"></div>
+  <section class="list" id="list" aria-live="polite"></section>
+  <footer id="foot">Episode dates come from TVmaze and refresh every morning.</footer>
+</div>
+
+<script>
+(() => {
+  const STATUSES = [
+    { id: "watching", label: "Watching" },
+    { id: "waiting", label: "Waiting", long: "Waiting for new episodes" },
+    { id: "upnext", label: "Want to watch" },
+    { id: "comfort", label: "Go-tos", long: "Go-to (rewatch anytime)" },
+    { id: "finished", label: "Finished" },
+  ];
+  const TABS = [STATUSES[0], { id: "soon", label: "Coming soon" }, ...STATUSES.slice(1), { id: "all", label: "All" }];
+  const GROUPS = [{ id: "none", label: "None" }, { id: "where", label: "Where" }, { id: "day", label: "Air day" }, { id: "type", label: "Series / Movie" }, { id: "rating", label: "Rating" }];
+  const DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  let db = null, user = null, sample = null, canWrite = true, loaded = false;
+  let shows = [];
+  let tab = "watching", group = "none", addType = "series";
+  try { const t = localStorage.getItem("couch.tab"); if (TABS.some(x => x.id === t)) tab = t; const g = localStorage.getItem("couch.group"); if (GROUPS.some(x => x.id === g)) group = g; } catch (e) {}
+  const openEditors = new Set(), confirmDelete = new Set(), viewSeason = {}, names = {};
+
+  for (const s of STATUSES) { const o = el("option", null, s.long || s.label); o.value = s.id; $("addStatus").append(o); }
+
+  // ---------- helpers ----------
+  const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
+  const isMovie = (s) => s.type === "movie";
+  const code = (s, e) => "S" + s + " E" + e;
+  const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const asDate = (iso) => new Date(iso + "T12:00:00");
+  function daysUntil(iso) { const t = asDate(todayISO()); return Math.round((asDate(iso) - t) / 86400000); }
+  function fmtDate(iso) {
+    if (!iso) return ""; const d = asDate(iso); if (isNaN(d)) return iso;
+    const n = daysUntil(iso);
+    if (n === 0) return "today"; if (n === 1) return "tomorrow"; if (n === -1) return "yesterday";
+    if (n > 1 && n < 7) return d.toLocaleDateString(undefined, { weekday: "long" });
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
+  }
+  function hue(str) { let h = 0; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
+  function slug(name, year) {
+    const base = String(name).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 60) || "show";
+    return year ? base + "-" + String(year).replace(/\D/g, "").slice(0, 4) : base;
+  }
+  function seasonMap(s) {
+    const t = s.tv || {}, A = t.aired || {}, T = t.totals || {};
+    const keys = [...new Set([...Object.keys(A), ...Object.keys(T)])].map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    if (!keys.length) return null;
+    return keys.map(k => ({ s: k, total: Math.max(num(T[k], 0), num(A[k], 0)), aired: num(A[k], 0) }));
+  }
+  function info(s) {
+    const w = s.watched || { s: 1, e: 0 };
+    const ws = num(w.s, 1), we = num(w.e, 0);
+    const out = { ws, we, behind: null, next: null, totalAired: null, seen: null, seasons: seasonMap(s) };
+    if (isMovie(s)) return out;
+    if (!out.seasons) { out.next = { s: ws, e: we + 1 }; return out; }
+    let behind = 0, total = 0, seen = 0;
+    for (const x of out.seasons) {
+      total += x.aired;
+      if (x.s < ws) seen += x.aired;
+      else if (x.s === ws) { seen += Math.min(we, x.aired); behind += Math.max(0, x.aired - we); }
+      else behind += x.aired;
+    }
+    out.behind = behind; out.totalAired = total; out.seen = seen;
+    const cur = out.seasons.find(x => x.s === ws);
+    if (cur && we < cur.aired) out.next = { s: ws, e: we + 1 };
+    else { const k = out.seasons.find(x => x.s > ws && x.aired > 0); out.next = k ? { s: k.s, e: 1 } : null; }
+    return out;
+  }
+  // The next date this title has: next episode for a series, release date for a movie.
+  function upcoming(s) {
+    if (isMovie(s)) return s.release && daysUntil(s.release) >= 0 && s.status !== "finished" ? { date: s.release, what: "Release" } : null;
+    const n = s.tv && s.tv.next;
+    if (n && n.date && daysUntil(n.date) >= 0) return { date: n.date, what: n.e === 1 ? "Season " + n.s + " premiere" : "New episode " + code(n.s, n.e), ep: n };
+    return null;
+  }
+  function airDay(s) {
+    if (isMovie(s)) return null;
+    const t = s.tv || {};
+    if (t.next && t.next.date) return asDate(t.next.date).getDay();
+    if (t.latest && t.latest.date && daysUntil(t.latest.date) > -10) return asDate(t.latest.date).getDay();
+    return null;
+  }
+  function gcalLink(title, iso) {
+    const d0 = iso.replace(/-/g, ""); const n = asDate(iso); n.setDate(n.getDate() + 1);
+    const d1 = n.getFullYear() + String(n.getMonth() + 1).padStart(2, "0") + String(n.getDate()).padStart(2, "0");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + d0 + "/" + d1 + "&details=" + encodeURIComponent("From The Couch Guide");
+  }
+
+  // ---------- toolbar ----------
+  function inTab(s, t) {
+    if (t === "all") return true;
+    if (t === "soon") return s.status !== "finished" && (upcoming(s) || (!isMovie(s) && s.status === "waiting" && s.tv && s.tv.showStatus !== "Ended"));
+    return (s.status || "watching") === t;
+  }
+  function renderToolbar() {
+    const bar = $("tabs"); bar.replaceChildren();
+    for (const t of TABS) {
+      const b = el("button", "tab", t.label); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(t.id === tab));
+      b.append(el("span", "n", String(shows.filter(s => inTab(s, t.id)).length)));
+      b.onclick = () => { tab = t.id; try { localStorage.setItem("couch.tab", tab); } catch (e) {} render(); };
+      bar.append(b);
+    }
+    const seg = $("groupSeg"); seg.replaceChildren();
+    for (const g of GROUPS) {
+      const b = el("button", null, g.label); b.type = "button"; b.setAttribute("aria-pressed", String(g.id === group));
+      b.onclick = () => { group = g.id; try { localStorage.setItem("couch.group", group); } catch (e) {} render(); };
+      seg.append(b);
+    }
+    $("groupRow").hidden = tab === "soon";
+    $("legend").hidden = tab === "soon";
+  }
+
+  function renderTonight() {
+    const list = $("tonightList"); list.replaceChildren(); const none = $("tonightNone");
+    if (!loaded) { none.hidden = false; return; }
+    const ready = shows.filter(s => !isMovie(s) && (s.status === "watching" || s.status === "upnext")).map(s => ({ s, i: info(s) }))
+      .filter(x => x.i.behind > 0).sort((a, b) => b.i.behind - a.i.behind);
+    for (const { s, i } of ready.slice(0, 6)) {
+      const li = el("li"); li.append(el("b", null, s.name));
+      li.append(el("span", "mono", i.behind + (i.behind === 1 ? " episode" : " episodes") + " · next " + code(i.next.s, i.next.e)));
+      list.append(li);
+    }
+    for (const s of shows) {
+      const u = upcoming(s); if (!u || daysUntil(u.date) > 7 || ready.some(r => r.s.id === s.id)) continue;
+      const li = el("li"); li.append(el("b", null, s.name)); li.append(el("span", "mono", u.what + " " + fmtDate(u.date))); list.append(li);
+    }
+    none.hidden = list.children.length > 0;
+    none.textContent = shows.length ? "You're all caught up, and nothing new arrives this week." : "Add your first show and new episodes will show up here.";
+  }
+
+  // ---------- cards ----------
+  function tile(s) {
+    const t = el("div", "tile"); const h = hue(s.name);
+    t.style.background = "linear-gradient(160deg, hsl(" + h + " 55% 42%), hsl(" + ((h + 40) % 360) + " 60% 24%))";
+    if (isMovie(s)) t.append(el("b", "film", "FILM"));
+    t.append(el("span", null, s.name)); t.setAttribute("aria-hidden", "true");
+    return t;
+  }
+  const RATINGS = [
+    { id: "dislike", icon: "👎", label: "Didn't like it", group: "Didn't like" },
+    { id: "like", icon: "👍", label: "Liked it", group: "Liked" },
+    { id: "love", icon: "♥", label: "Loved it", group: "Loved" },
+  ];
+  const ratingOf = (s) => RATINGS.some(r => r.id === s.rating) ? s.rating : (s.loved ? "love" : null);
+  function heart(s) {
+    const cur = ratingOf(s);
+    const wrap = el("div", "rate"); wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", "Rate " + s.name);
+    for (const r of RATINGS) {
+      const b = el("button", r.id, r.icon); b.type = "button";
+      b.setAttribute("aria-pressed", String(cur === r.id)); b.setAttribute("aria-label", r.label + (cur === r.id ? ". Tap to clear" : "")); b.title = r.label;
+      b.disabled = !canWrite;
+      b.onclick = () => save(s.id, { rating: cur === r.id ? null : r.id, loved: false });
+      wrap.append(b);
+    }
+    return wrap;
+  }
+  function chipsFor(s) {
+    const chips = el("div", "chips");
+    if (s.where) chips.append(el("span", "chip where", s.where));
+    const net = s.tv && s.tv.network; if (net && (!s.where || !s.where.toLowerCase().includes(net.toLowerCase()))) chips.append(el("span", "chip", "Aired on " + net));
+    const d = airDay(s); if (d != null && s.tv && s.tv.next) chips.append(el("span", "chip", "New eps " + DAYS[d]));
+    if (isMovie(s)) chips.append(el("span", "chip", "Movie"));
+    if (s.year) chips.append(el("span", "chip mono", String(s.year)));
+    return chips;
+  }
+
+  function episodeGrid(s, i) {
+    const box = el("div", "eps");
+    if (!i.seasons) return null;
+    const shown = viewSeason[s.id] || (i.next ? i.next.s : i.ws);
+    const cur = i.seasons.find(x => x.s === shown) || i.seasons[i.seasons.length - 1];
+    const head = el("div", "eps-head");
+    const at = el("div", "where-at");
+    if (i.we === 0 && i.ws === 1) at.append("Not started");
+    else { at.append("Watched through "); at.append(el("span", "mono", code(i.ws, i.we))); }
+    if (i.totalAired) at.append(" · " + i.seen + "/" + i.totalAired);
+    head.append(at);
+    if (i.seasons.length > 1) {
+      const ss = el("div", "seasons");
+      for (const x of i.seasons) {
+        const done = x.s < i.ws || (x.s === i.ws && i.we >= x.total && x.total > 0);
+        const part = x.s === i.ws && !done && i.we > 0;
+        const b = el("button", "sbtn" + (done ? " full" : part ? " part" : ""), "S" + x.s); b.type = "button";
+        b.setAttribute("aria-pressed", String(x.s === cur.s)); b.setAttribute("aria-label", "Show season " + x.s);
+        b.onclick = () => { viewSeason[s.id] = x.s; renderList(); };
+        ss.append(b);
+      }
+      head.append(ss);
+    }
+    box.append(head);
+    const g = el("div", "grid");
+    for (let n = 1; n <= cur.total; n++) {
+      let cls = "future", label = "not out yet";
+      const seen = cur.s < i.ws || (cur.s === i.ws && n <= i.we);
+      if (seen) { cls = "seen"; label = "watched"; }
+      else if (i.next && i.next.s === cur.s && i.next.e === n) { cls = "next"; label = "up next"; }
+      else if (n <= cur.aired) { cls = "aired"; label = "out, not watched"; }
+      const b = el("button", "ep " + cls, String(n)); b.type = "button";
+      b.setAttribute("aria-label", "Season " + cur.s + " episode " + n + ", " + label + (canWrite ? ". Tap to mark watched through here" : ""));
+      b.title = code(cur.s, n);
+      b.disabled = !canWrite;
+      b.onclick = () => {
+        let target = { s: cur.s, e: n };
+        if (cur.s === i.ws && n === i.we) target = n > 1 ? { s: cur.s, e: n - 1 } : (cur.s > 1 ? { s: cur.s - 1, e: (i.seasons.find(x => x.s === cur.s - 1) || { total: 0 }).total } : { s: 1, e: 0 });
+        save(s.id, { watched: target, ...(s.status === "upnext" ? { status: "watching" } : {}) });
+      };
+      g.append(b);
+    }
+    if (!cur.total) g.append(el("span", "hint", "No episodes listed for season " + cur.s + " yet."));
+    box.append(g);
+    return box;
+  }
+
+  function card(s) {
+    const i = info(s);
+    const c = el("article", "card"); c.append(tile(s));
+    const b = el("div", "body"); c.append(b);
+    const tr = el("div", "title-row"); tr.append(el("h3", null, s.name), heart(s)); b.append(tr);
+    const chips = chipsFor(s); if (chips.children.length) b.append(chips);
+
+    const st = el("div", "state"); const tv = s.tv; const up = upcoming(s);
+    if (isMovie(s)) {
+      if (s.status === "finished") st.append(el("span", "pill done", "Watched"));
+      else if (up) { st.append(el("span", "pill wait", "Coming " + fmtDate(up.date))); }
+      else st.append(el("span", "pill new", "Ready to watch"));
+    } else if (i.behind > 0) st.append(el("span", "pill new", i.behind + " to watch"));
+    else if (up) { st.append(el("span", "pill caught", "Caught up")); st.append(el("span", null, up.what + " " + fmtDate(up.date))); }
+    else if (tv && tv.showStatus === "Ended") st.append(el("span", "pill done", "Series over"));
+    else if (tv && tv.showStatus) st.append(el("span", "pill wait", "Caught up · next season TBA"));
+    else st.append(el("span", "hint", "Episode details arrive with the next morning update."));
+    b.append(st);
+
+    if (!isMovie(s)) { const g = episodeGrid(s, i); if (g) b.append(g); }
+
+    const a = el("div", "actions");
+    if (canWrite && !isMovie(s) && i.next && s.status !== "finished" && (!i.seasons || i.behind > 0)) {
+      const w = el("button", "watched"); w.type = "button";
+      w.append("✓ Watched "); w.append(el("span", "mono", code(i.next.s, i.next.e)));
+      w.onclick = () => { delete viewSeason[s.id]; save(s.id, { watched: { s: i.next.s, e: i.next.e }, ...(s.status === "upnext" ? { status: "watching" } : {}) }, w); };
+      a.append(w);
+    }
+    if (canWrite && isMovie(s) && s.status !== "finished" && !up) {
+      const w = el("button", "watched", "✓ We watched it"); w.type = "button"; w.onclick = () => save(s.id, { status: "finished" }, w); a.append(w);
+    }
+    if (canWrite && !isMovie(s) && i.behind === 0 && tv && tv.showStatus === "Ended" && s.status !== "finished" && s.status !== "comfort") {
+      const f = el("button", "btn small", "Mark finished"); f.type = "button"; f.onclick = () => save(s.id, { status: "finished" }, f); a.append(f);
+    }
+    if (canWrite) {
+      const m = el("button", "more", openEditors.has(s.id) ? "Close" : "Edit"); m.type = "button";
+      m.onclick = () => { openEditors.has(s.id) ? openEditors.delete(s.id) : openEditors.add(s.id); confirmDelete.delete(s.id); render(); };
+      a.append(m);
+    }
+    b.append(a);
+    if (s.lastBy && names[s.lastBy]) b.append(el("div", "who", "Last update by " + names[s.lastBy] + (s.lastAt ? " · " + new Date(s.lastAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "")));
+    if (openEditors.has(s.id)) b.append(editor(s, i));
+    return c;
+  }
+
+  function editor(s, i) {
+    const box = el("div", "edit"); const p = "e_" + s.id.replace(/[^\w-]/g, "");
+    const row1 = el("div", "row");
+    const fW = field("Where to watch", "text", p + "_w", s.where || "");
+    let fS, fE, fR;
+    if (isMovie(s)) { fR = field("Release date", "date", p + "_r", s.release || ""); row1.append(fW.wrap, fR.wrap); }
+    else { fS = field("Season", "number", p + "_s", i.ws, true); fE = field("Last ep seen", "number", p + "_e", i.we, true); row1.append(fS.wrap, fE.wrap, fW.wrap); }
+    box.append(row1);
+    const row2 = el("div", "row");
+    const selWrap = el("div", "field"); const lab = el("label", null, "List"); lab.htmlFor = p + "_st";
+    const sel = el("select"); sel.id = p + "_st";
+    for (const t of STATUSES) { const o = el("option", null, t.long || t.label); o.value = t.id; if ((s.status || "watching") === t.id) o.selected = true; sel.append(o); }
+    selWrap.append(lab, sel); row2.append(selWrap); box.append(row2);
+    const row3 = el("div", "row");
+    const sv = el("button", "btn primary small", "Save changes"); sv.type = "button";
+    sv.onclick = () => {
+      const patch = { where: fW.input.value.trim().slice(0, 60), status: sel.value };
+      if (isMovie(s)) patch.release = fR.input.value || null;
+      else patch.watched = { s: Math.max(1, num(fS.input.value, 1)), e: Math.max(0, num(fE.input.value, 0)) };
+      save(s.id, patch, sv).then(ok => { if (ok) { openEditors.delete(s.id); delete viewSeason[s.id]; render(); } });
+    };
+    row3.append(sv);
+    if (confirmDelete.has(s.id)) {
+      const y = el("button", "btn small danger", "Yes, remove " + s.name); y.type = "button";
+      y.onclick = async () => { y.disabled = true; try { await db.collection("shows").doc(s.id).delete(); openEditors.delete(s.id); confirmDelete.delete(s.id); } catch (e) { note("Couldn't remove it. Try again in a moment."); y.disabled = false; } };
+      const n = el("button", "btn ghost small", "Keep it"); n.type = "button"; n.onclick = () => { confirmDelete.delete(s.id); render(); };
+      row3.append(y, n);
+    } else { const d = el("button", "more danger", "Remove"); d.type = "button"; d.onclick = () => { confirmDelete.add(s.id); render(); }; row3.append(d); }
+    box.append(row3);
+    return box;
+  }
+  function field(label, type, id, value, narrow) {
+    const wrap = el("div", "field" + (narrow ? " narrow" : "")); const l = el("label", null, label); l.htmlFor = id;
+    const input = el("input"); input.type = type; input.id = id; input.value = value; if (type === "number") input.min = label === "Season" ? "1" : "0";
+    wrap.append(l, input); return { wrap, input };
+  }
+
+  // ---------- coming soon ----------
+  function soonCard(s) {
+    const u = upcoming(s);
+    const c = el("article", "soon");
+    const cal = el("div", "cal" + (u ? "" : " tba"));
+    if (u) { const d = asDate(u.date); cal.append(el("div", "m", d.toLocaleDateString(undefined, { month: "short" })), el("div", "d", String(d.getDate())), el("div", "w", d.toLocaleDateString(undefined, { weekday: "short" }))); }
+    else cal.append(el("div", "m", "Date"), el("div", "d", "TBA"));
+    c.append(cal);
+    const b = el("div", "body");
+    const tr = el("div", "title-row"); tr.append(el("h3", null, s.name), heart(s)); b.append(tr);
+    const sub = el("div", "sub");
+    if (u) {
+      sub.append(el("b", null, u.what)); if (u.ep && u.ep.name && u.ep.e !== 1) sub.append(" · “" + u.ep.name + "”");
+      if (s.where) sub.append(" · " + s.where);
+      b.append(sub);
+      const n = daysUntil(u.date);
+      b.append(el("div", "countdown", n === 0 ? "Today" : n === 1 ? "Tomorrow" : "In " + n + " days"));
+    } else {
+      const lastS = s.tv && s.tv.latest ? s.tv.latest.s : null;
+      sub.append(el("b", null, lastS ? "Season " + (lastS + 1) : "Next season"));
+      sub.append(" · no premiere date announced yet" + (s.where ? " · " + s.where : ""));
+      b.append(sub);
+    }
+    const a = el("div", "actions");
+    if (canWrite) {
+      const r = el("button", "btn small" + (s.remind ? " on" : ""), s.remind ? "🔔 Reminder on" : "🔔 Remind us"); r.type = "button";
+      r.setAttribute("aria-pressed", String(!!s.remind)); r.onclick = () => save(s.id, { remind: !s.remind }, r); a.append(r);
+    }
+    if (u) { const g = el("a", "btn small ghost", "Add to Google Calendar"); g.href = gcalLink(s.name + " · " + u.what, u.date); g.target = "_blank"; g.rel = "noopener"; a.append(g); }
+    b.append(a);
+    if (s.remind) b.append(el("p", "hint", u ? "We'll flag it the day before in the morning update." : "When a date is announced, the morning update adds it here and flags it."));
+    c.append(b);
+    return c;
+  }
+
+  // ---------- list ----------
+  function groupKey(s) {
+    if (group === "where") return s.where || "Not set";
+    if (group === "type") return isMovie(s) ? "Movies" : "Series";
+    if (group === "rating") { const r = RATINGS.find(x => x.id === ratingOf(s)); return r ? r.group : "Not rated yet"; }
+    if (group === "day") { const d = airDay(s); return d == null ? "No set day" : DAYS[d]; }
+    return "";
+  }
+  function groupOrder(k) {
+    if (group === "day") { const i = DAYS.indexOf(k); return i < 0 ? 99 : (i - new Date().getDay() + 7) % 7; }
+    if (group === "rating") { const i = ["Loved", "Liked", "Didn't like", "Not rated yet"].indexOf(k); return i < 0 ? 9 : i; }
+    if (k === "Not set") return 999;
+    return 0;
+  }
+  function renderList() {
+    const list = $("list"); list.replaceChildren();
+    if (!loaded) return;
+    const mine = shows.filter(s => inTab(s, tab));
+    if (!mine.length) {
+      const e = el("div", "panel empty");
+      if (!shows.length) {
+        e.append(el("h3", null, "Your couch is empty"), el("p", null, "Add the shows and movies you're watching."));
+        if (canWrite) { const b = el("button", "btn primary", "+ Add your first show"); b.type = "button"; b.onclick = openAdd; e.append(b); }
+      } else if (tab === "soon") {
+        e.append(el("h3", null, "Nothing on the calendar"), el("p", null, "Shows you're waiting on, new episodes, and upcoming movies land here with their dates."));
+      } else {
+        e.append(el("h3", null, "Nothing in " + TABS.find(t => t.id === tab).label), el("p", null, "Move a title here with its Edit button, or add a new one."));
+      }
+      list.append(e); return;
+    }
+    if (tab === "soon") {
+      mine.sort((a, b) => { const ua = upcoming(a), ub = upcoming(b); if (ua && ub) return ua.date.localeCompare(ub.date); if (ua) return -1; if (ub) return 1; return a.name.localeCompare(b.name); });
+      for (const s of mine) list.append(soonCard(s));
+      return;
+    }
+    const sortFn = (a, b) => (info(b).behind || 0) - (info(a).behind || 0) || String(a.name).localeCompare(String(b.name));
+    if (group === "none") { mine.sort(sortFn).forEach(s => list.append(card(s))); return; }
+    const groups = new Map();
+    for (const s of mine) { const k = groupKey(s); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+    const keys = [...groups.keys()].sort((a, b) => groupOrder(a) - groupOrder(b) || a.localeCompare(b));
+    for (const k of keys) {
+      const h = el("h2", "group-h", k); h.append(el("span", "mono", String(groups.get(k).length))); list.append(h);
+      groups.get(k).sort(sortFn).forEach(s => list.append(card(s)));
+    }
+  }
+
+  function render() { renderToolbar(); renderTonight(); renderList(); }
+  function note(msg) { const n = $("notice"); n.textContent = msg; n.hidden = !msg; }
+
+  // ---------- writes ----------
+  async function save(id, patch, btn) {
+    if (!db) return false;
+    if (btn) btn.disabled = true;
+    const body = { ...patch, lastAt: Date.now() };
+    try { const uid = user && await user.id(); if (uid) body.lastBy = uid; } catch (e) {}
+    try { await db.collection("shows").doc(id).update(body); return true; }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { note("You can look but not change this list. Ask the owner for Contributor or Editor access."); canWrite = false; render(); }
+      else note("That didn't save. Check your connection and try again.");
+      if (btn) btn.disabled = false; return false;
+    }
+  }
+
+  // ---------- add ----------
+  function setType(t) {
+    addType = t; $("typeSeries").setAttribute("aria-pressed", String(t === "series")); $("typeMovie").setAttribute("aria-pressed", String(t === "movie"));
+    document.querySelectorAll("[data-for]").forEach(n => { n.hidden = n.dataset.for !== t; });
+    $("addName").placeholder = t === "movie" ? "e.g. The Holdovers" : "e.g. Slow Horses";
+  }
+  $("typeSeries").onclick = () => setType("series"); $("typeMovie").onclick = () => setType("movie");
+  function openAdd() { $("addPanel").hidden = false; $("addName").focus(); $("addMsg").textContent = ""; }
+  $("addBtn").onclick = () => { $("addPanel").hidden ? openAdd() : ($("addPanel").hidden = true); };
+  $("cancelAdd").onclick = () => { $("addPanel").hidden = true; };
+  $("lookupBtn").onclick = async () => {
+    const name = $("addName").value.trim();
+    if (!name) { $("lookupNote").textContent = "Type a title first."; return; }
+    if (!sample) { $("lookupNote").textContent = "Lookup isn't available here. Fill in the details yourself."; return; }
+    const btn = $("lookupBtn"); btn.disabled = true; $("lookupNote").textContent = "Looking it up…";
+    try {
+      const r = await sample.json(
+        "A household is adding a title to their watch tracker. They chose type: " + addType + ". Identify the " + (addType === "movie" ? "film" : "TV series") + " they most likely mean by: \"" + name.slice(0, 120) + "\".\n" +
+        "Reply with only a JSON object: {\"found\": true, \"name\": official title, \"year\": first-release year as a number, " +
+        "\"where\": the main US streaming service or channel where it can be watched (short, e.g. \"Netflix\", \"Apple TV\", \"HBO Max\", \"Hulu\", \"Peacock\", or \"In theaters\"), " +
+        "\"release\": for a film not yet released, its US release date as YYYY-MM-DD, otherwise null, \"seasons\": for a series, seasons released so far}. " +
+        "If you can't identify it, reply {\"found\": false}.",
+        { modelTier: "quick" }
+      );
+      if (r && r.found !== false && r.name) {
+        $("addName").value = String(r.name).slice(0, 80);
+        if (r.year) $("addYear").value = String(r.year).replace(/\D/g, "").slice(0, 4);
+        if (r.where) $("addWhere").value = String(r.where).slice(0, 60);
+        if (addType === "movie" && r.release && /^\d{4}-\d{2}-\d{2}$/.test(String(r.release))) { $("addRelease").value = r.release; $("addStatus").value = "waiting"; }
+        $("lookupNote").textContent = "Found it" + (r.seasons ? " (" + Number(r.seasons) + " seasons so far)" : "") + ". Check the details, then save.";
+      } else $("lookupNote").textContent = "Claude couldn't match that title. Check the spelling, or fill it in yourself.";
+    } catch (e) {
+      const msg = { not_granted: "Lookup is turned off for this page. Fill in the details yourself.", rate_limited: "Too many lookups at once. Wait a minute and try again." }[e && e.code];
+      $("lookupNote").textContent = msg || "Lookup didn't work this time. Try again, or fill it in yourself.";
+    } finally { btn.disabled = false; }
+  };
+  $("saveAdd").onclick = async () => {
+    const name = $("addName").value.trim();
+    if (!name) { $("addMsg").textContent = "Give it a title."; return; }
+    if (!db) { $("addMsg").textContent = "Saving isn't available right now. Reload and try again."; return; }
+    const year = $("addYear").value.replace(/\D/g, "").slice(0, 4);
+    const id = slug(name, year);
+    if (shows.some(s => s.id === id)) { $("addMsg").textContent = "That's already on your list."; return; }
+    const doc = { type: addType, name: name.slice(0, 80), year: year ? Number(year) : null, where: $("addWhere").value.trim().slice(0, 60), status: $("addStatus").value, addedAt: Date.now(), lastAt: Date.now() };
+    if (addType === "movie") doc.release = $("addRelease").value || null;
+    else doc.watched = { s: Math.max(1, num($("addS").value, 1)), e: Math.max(0, num($("addE").value, 0)) };
+    try { const uid = user && await user.id(); if (uid) { doc.addedBy = uid; doc.lastBy = uid; } } catch (e) {}
+    const btn = $("saveAdd"); btn.disabled = true;
+    try {
+      await db.collection("shows").doc(id).set(doc);
+      for (const f of ["addName", "addWhere", "addYear", "addRelease"]) $(f).value = "";
+      $("addS").value = "1"; $("addE").value = "0"; $("addPanel").hidden = true;
+      $("lookupNote").textContent = "Claude fills in where to watch and the basics. Check it and change anything before saving.";
+      tab = doc.status; render();
+    } catch (e) {
+      $("addMsg").textContent = e && e.code === "invalid_argument" ? "You don't have permission to add titles here." : e && e.code === "quota_exceeded" ? "The list is full. Remove a few finished titles first." : "That didn't save. Try again.";
+    } finally { btn.disabled = false; }
+  };
+
+  async function resolveNames() {
+    if (!user || !user.profiles) return;
+    const ids = [...new Set(shows.map(s => s.lastBy).filter(Boolean))].filter(id => !(id in names));
+    if (!ids.length) return;
+    try { const ps = await user.profiles(ids); for (const id of ids) names[id] = (ps[id] && ps[id].name) || ""; renderList(); } catch (e) {}
+  }
+
+  // ---------- boot ----------
+  setType("series"); render();
+  (async () => {
+    const c = window.claude;
+    if (!c || !c.use) { loaded = true; note("Open this page in Claude to see and save your shows."); render(); return; }
+    [db, user, sample] = await Promise.all([c.use("db"), c.use("user"), c.use("sample")]);
+    if (!sample) $("lookupBtn").hidden = true;
+    if (!db) { loaded = true; canWrite = false; $("addBtn").hidden = true; note("Sign in to Claude to see and save your shows."); render(); return; }
+    try { if (user && user.can) { const w = await user.can("data.write"); if (w === false) { canWrite = false; $("addBtn").hidden = true; } } } catch (e) {}
+    const timer = setTimeout(() => { if (!loaded) { loaded = true; note("Your shows can't be reached yet. They'll appear when the connection catches up."); render(); } }, 10000);
+    db.collection("shows").onSnapshot(snap => {
+      shows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) { clearTimeout(timer); loaded = true; note(""); } else if (shows.length) loaded = true;
+      render(); resolveNames();
+      const ref = shows.map(s => s.tv && s.tv.refreshedAt).filter(Boolean).sort().pop();
+      $("foot").textContent = "Episode dates come from TVmaze and refresh every morning" + (ref ? ". Last update: " + new Date(ref).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : ".");
+    }, err => { clearTimeout(timer); loaded = true; note(err && err.code === "revoked" ? "" : "Your shows couldn't be loaded. Reload the page to try again."); render(); });
+  })();
+})();
+</script>
